@@ -1,13 +1,16 @@
 package ra.demo.taskmanagement.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import ra.demo.taskmanagement.model.Task;
 import ra.demo.taskmanagement.service.TaskService;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/tasks")
@@ -20,7 +23,13 @@ public class TaskController {
     }
 
     @GetMapping
-    public List<Task> getAllTasks() {
-        return taskService.findAllTasks();
+    public ResponseEntity<List<Task>> getAllTasks(@RequestParam(required = false) String search) {
+        List<Task> tasks = taskService.findAllTasks();
+        if (search != null && !search.isEmpty()) {
+            tasks = tasks.stream()
+                    .filter(task -> task.getTitle().contains(search))
+                    .collect(Collectors.toList());
+        }
+        return ResponseEntity.ok(tasks);
     }
 }
